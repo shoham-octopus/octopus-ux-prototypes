@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Octopus — Synchronize Drawer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f5f3;
+    --color-background-tertiary: #eeede9;
+    --color-background-warning: #faeeda;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-warning: #854f0b;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #2a2a27;
+      --color-background-tertiary: #333330;
+      --color-background-warning: #412402;
+      --color-text-primary: #f0efe9;
+      --color-text-secondary: #9e9d97;
+      --color-text-warning: #fac775;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.18);
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background-tertiary);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .drawer {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    width: 520px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+
+  .drawer-header {
+    padding: 20px 24px 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .drawer-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .drawer-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .drawer-subtitle {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    margin-top: 3px;
+  }
+
+  .drawer-subtitle a {
+    color: #0D80D8;
+    text-decoration: none;
+  }
+
+  .drawer-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: var(--color-background-secondary); }
+
+  .btn-primary {
+    background: #0D80D8;
+    color: #fff;
+    border-color: #0D80D8;
+  }
+
+  .btn-primary:hover { background: #0b6fb8; border-color: #0b6fb8; }
+
+  .drawer-body {
+    padding: 18px 24px 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 160px);
+  }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    font-size: 13px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .text-input:focus {
+    border-color: #0D80D8;
+    box-shadow: 0 0 0 3px rgba(13,128,216,0.15);
+  }
+
+  .section-gap { height: 16px; }
+
+  .disclosure {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .disclosure-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    cursor: pointer;
+    background: var(--color-background-secondary);
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .disclosure-trigger:hover { background: var(--color-background-tertiary); }
+
+  .disclosure-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .disclosure-chevron {
+    font-size: 16px;
+    color: var(--color-text-secondary);
+    transition: transform 0.2s;
+  }
+
+  .disclosure-chevron.open { transform: rotate(180deg); }
+
+  .disclosure-body {
+    padding: 14px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: none;
+  }
+
+  .disclosure-body.open { display: block; }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .checkbox-item input[type=checkbox] {
+    margin-top: 2px;
+    accent-color: #0D80D8;
+    cursor: pointer;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .checkbox-item-label {
+    font-size: 13px;
+    color: var(--color-text-primary);
+  }
+
+  .checkbox-item-desc {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+  }
+
+  .prune-propagation {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    display: none;
+  }
+
+  .prune-propagation.open { display: block; }
+
+  .prop-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .prop-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .prop-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 110px;
+  }
+
+  .prop-field label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  .prop-field select {
+    font-size: 12px;
+    padding: 5px 8px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .more-options-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #0D80D8;
+    cursor: pointer;
+    margin-top: 14px;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-sans);
+    transition: opacity 0.15s;
+  }
+
+  .more-options-trigger:hover { opacity: 0.8; }
+
+  .more-options-body {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .more-options-body.open { display: block; }
+
+  .more-section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+    margin-top: 14px;
+  }
+
+  .more-section-label:first-child { margin-top: 0; }
+
+  .resource-filter {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .search-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-wrap i {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 6px 10px 6px 30px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    font-size: 12px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: #0D80D8;
+    box-shadow: 0 0 0 3px rgba(13,128,216,0.15);
+  }
+
+  .filter-select {
+    font-size: 12px;
+    padding: 6px 10px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    outline: none;
+  }
+
+  .resource-table {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+  }
+
+  .resource-table-header {
+    background: var(--color-background-secondary);
+    padding: 7px 12px;
+    display: grid;
+    grid-template-columns: 1fr 100px 110px;
+    gap: 8px;
+  }
+
+  .resource-table-header span {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .cluster-section {
+    padding: 10px 12px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .cluster-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .cluster-row input[type=checkbox] {
+    accent-color: #0D80D8;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  .cluster-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    flex: 1;
+  }
+
+  .cluster-count {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    background: var(--color-background-secondary);
+    border-radius: 100px;
+    padding: 1px 7px;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .resource-list {
+    padding-left: 22px;
+    border-left: 0.5px solid var(--color-border-tertiary);
+    margin-left: 7px;
+  }
+
+  .resource-row {
+    display: grid;
+    grid-template-columns: 1fr 100px 110px;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 0;
+  }
+
+  .resource-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .resource-row input[type=checkbox] {
+    accent-color: #0D80D8;
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .resource-name-active {
+    font-size: 12px;
+    color: #0D80D8;
+  }
+
+  .resource-name-inactive {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+  }
+
+  .status-healthy { font-size: 11px; color: #1D9E75; display: flex; align-items: center; gap: 3px; }
+  .status-oosync  { font-size: 11px; color: #BA7517; display: flex; align-items: center; gap: 3px; }
+  .status-degraded{ font-size: 11px; color: #D85A30; display: flex; align-items: center; gap: 3px; }
+  .status-synced  { font-size: 11px; color: #1D9E75; display: flex; align-items: center; gap: 3px; }
+</style>
+</head>
+<body>
+
+<div class="drawer">
+  <div class="drawer-header">
+    <div class="drawer-header-top">
+      <div>
+        <div class="drawer-title">Synchronize</div>
+        <div class="drawer-subtitle">
+          Synchronizing manifests from
+          <a href="#">github.com/shoham-octopus/finpay-deploy</a>
+        </div>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn">Cancel</button>
+        <button class="btn btn-primary">Synchronize</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-body">
+
+    <div class="field-label">Revision</div>
+    <input class="text-input" type="text" value="main" />
+
+    <div class="section-gap"></div>
+
+    <div class="disclosure">
+      <div class="disclosure-trigger" onclick="toggleAdv()">
+        <span class="disclosure-label">Advanced sync settings</span>
+        <i class="ti ti-chevron-down disclosure-chevron" id="adv-chev"></i>
+      </div>
+      <div class="disclosure-body" id="adv-body">
+
+        <div class="checkbox-grid">
+          <label class="checkbox-item">
+            <input type="checkbox" id="prune" onchange="togglePrune()" />
+            <div>
+              <div class="checkbox-item-label">Prune</div>
+              <div class="checkbox-item-desc">Remove resources not in Git</div>
+            </div>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" />
+            <div>
+              <div class="checkbox-item-label">Apply only</div>
+              <div class="checkbox-item-desc">Apply without running hooks</div>
+            </div>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" />
+            <div>
+              <div class="checkbox-item-label">Dry run</div>
+              <div class="checkbox-item-desc">Preview without applying</div>
+            </div>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" />
+            <div>
+              <div class="checkbox-item-label">Force</div>
+              <div class="checkbox-item-desc">Override conflicts and apply</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="prune-propagation" id="prune-prop">
+          <div class="prop-label">Prune propagation policy</div>
+          <div class="prop-row">
+            <div class="prop-field">
+              <label>Policy</label>
+              <select>
+                <option>foreground</option>
+                <option>background</option>
+                <option>orphan</option>
+              </select>
+            </div>
+            <div class="prop-field">
+              <label>Prune</label>
+              <select>
+                <option>true</option>
+                <option>false</option>
+              </select>
+            </div>
+            <div class="prop-field">
+              <label>Delete</label>
+              <select>
+                <option>true</option>
+                <option>false</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button class="more-options-trigger" onclick="toggleMore()">
+          <i class="ti ti-chevron-down" id="more-chev" style="font-size:13px;transition:transform 0.2s"></i>
+          <span id="more-label">More options</span>
+        </button>
+
+        <div class="more-options-body" id="more-body">
+          <div class="more-section-label">Sync options</div>
+          <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Skip schema validation</div></div></label>
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Auto-create namespace</div></div></label>
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Apply out of sync only</div></div></label>
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Respect ignore differences</div></div></label>
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Server-side apply</div></div></label>
+            <label class="checkbox-item"><input type="checkbox" /><div><div class="checkbox-item-label">Prune last</div></div></label>
+          </div>
+
+          <div class="more-section-label">Recovery options</div>
+          <div class="checkbox-grid">
+            <label class="checkbox-item">
+              <input type="checkbox" />
+              <div>
+                <div class="checkbox-item-label">Replace</div>
+                <div class="checkbox-item-desc">Delete and re-create resources</div>
+              </div>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" />
+              <div>
+                <div class="checkbox-item-label">Retry</div>
+                <div class="checkbox-item-desc">Retry on sync failure</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="resource-filter">
+      <div class="search-wrap">
+        <i class="ti ti-search"></i>
+        <input class="search-input" type="text" placeholder="Search resources" />
+      </div>
+      <select class="filter-select">
+        <option>Sync status</option>
+        <option>Out of sync</option>
+        <option>Synced</option>
+      </select>
+    </div>
+
+    <div class="resource-table">
+      <div class="resource-table-header">
+        <span>Name</span>
+        <span>Health</span>
+        <span>Sync</span>
+      </div>
+
+      <div class="cluster-section">
+        <div class="cluster-row">
+          <input type="checkbox" checked />
+          <i class="ti ti-server-2" style="font-size:14px;color:var(--color-text-secondary)"></i>
+          <span class="cluster-name">K8s US Central Prod Cluster</span>
+          <span class="cluster-count">4</span>
+        </div>
+        <div class="resource-list">
+          <div class="resource-row">
+            <label><input type="checkbox" checked /><span class="resource-name-active">order-api-frontend</span></label>
+            <span class="status-healthy"><i class="ti ti-heart" style="font-size:13px"></i>Healthy</span>
+            <span class="status-oosync"><i class="ti ti-refresh" style="font-size:13px"></i>Out of sync</span>
+          </div>
+          <div class="resource-row">
+            <label><input type="checkbox" checked /><span class="resource-name-active">order-api-backend</span></label>
+            <span class="status-healthy"><i class="ti ti-heart" style="font-size:13px"></i>Healthy</span>
+            <span class="status-oosync"><i class="ti ti-refresh" style="font-size:13px"></i>Out of sync</span>
+          </div>
+          <div class="resource-row">
+            <label><input type="checkbox" checked /><span class="resource-name-active">order-api-app-ingress</span></label>
+            <span class="status-degraded"><i class="ti ti-heart-broken" style="font-size:13px"></i>Degraded</span>
+            <span class="status-oosync"><i class="ti ti-refresh" style="font-size:13px"></i>Out of sync</span>
+          </div>
+          <div class="resource-row">
+            <label><input type="checkbox" /><span class="resource-name-inactive">order-api-backend-replicaset</span></label>
+            <span class="status-healthy"><i class="ti ti-heart" style="font-size:13px"></i>Healthy</span>
+            <span class="status-synced"><i class="ti ti-check" style="font-size:13px"></i>Synced</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function toggleAdv() {
+    var body = document.getElementById('adv-body');
+    var chev = document.getElementById('adv-chev');
+    var open = body.classList.toggle('open');
+    chev.classList.toggle('open', open);
+  }
+
+  function togglePrune() {
+    var checked = document.getElementById('prune').checked;
+    document.getElementById('prune-prop').classList.toggle('open', checked);
+  }
+
+  function toggleMore() {
+    var body = document.getElementById('more-body');
+    var chev = document.getElementById('more-chev');
+    var label = document.getElementById('more-label');
+    var open = body.classList.toggle('open');
+    chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    label.textContent = open ? 'Fewer options' : 'More options';
+  }
+</script>
+</body>
+</html>
